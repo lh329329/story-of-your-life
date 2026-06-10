@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你一生的故事</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #FAFAFA; color: #1A1A1A; line-height: 1.75; min-height: 100vh;
+  }
+  .container { max-width: 800px; margin: 0 auto; padding: 24px 20px 48px; }
+
+  /* ── Cards ── */
+  .card {
+    background: #fff; border-radius: 20px; padding: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 20px;
+  }
+
+  /* ── Home ── */
+  .home-title {
+    font-size: 36px; font-weight: 700; text-align: center; margin-bottom: 4px;
+    letter-spacing: 2px;
+  }
+  .home-subtitle { text-align: center; color: #999; font-size: 14px; margin-bottom: 24px; }
+  .home-opening {
+    font-size: 16px; line-height: 2; color: #555; margin-bottom: 32px; text-align: justify;
+  }
+  .btn-start {
+    display: block; width: 200px; margin: 0 auto; padding: 14px 0;
+    background: #1A1A1A; color: #fff; border: none; border-radius: 40px;
+    font-size: 17px; cursor: pointer; text-align: center; letter-spacing: 1px;
+    transition: background 0.2s;
+  }
+  .btn-start:hover { background: #333; }
+
+  /* ── Progress ── */
+  .progress-bar { height: 4px; background: #eee; border-radius: 2px; margin-bottom: 28px; }
+  .progress-fill { height: 100%; background: #1A1A1A; border-radius: 2px; transition: width 0.4s; }
+
+  /* ── Question ── */
+  .q-counter { font-size: 13px; color: #aaa; margin-bottom: 8px; }
+  .q-question { font-size: 20px; font-weight: 600; margin-bottom: 24px; line-height: 1.6; }
+  .option {
+    display: block; width: 100%; padding: 14px 20px; margin-bottom: 10px;
+    background: #F9F9F9; border: 1.5px solid transparent; border-radius: 60px;
+    font-size: 15px; cursor: pointer; text-align: left; transition: all 0.2s;
+    color: #1A1A1A;
+  }
+  .option:hover { border-color: #ccc; background: #f3f3f3; }
+  .option.selected { border-color: #1A1A1A; background: #f0f0f0; font-weight: 600; }
+
+  /* ── Nav buttons ── */
+  .nav-row { display: flex; justify-content: space-between; margin-top: 24px; gap: 12px; }
+  .btn-nav {
+    flex: 1; padding: 12px 0; border-radius: 40px; font-size: 15px;
+    cursor: pointer; text-align: center; border: 1.5px solid #ddd;
+    background: #fff; color: #1A1A1A; transition: all 0.2s;
+  }
+  .btn-nav:hover { border-color: #1A1A1A; }
+  .btn-nav.primary { background: #1A1A1A; color: #fff; border-color: #1A1A1A; }
+  .btn-nav.primary:hover { background: #333; }
+  .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-nav:disabled:hover { border-color: #ddd; background: #fff; color: #1A1A1A; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-card {
+    background: #fff; border-radius: 24px; padding: 32px; max-width: 480px;
+    width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.15); text-align: center;
+  }
+  .modal-card h3 { font-size: 20px; margin-bottom: 16px; }
+  .modal-card p { font-size: 15px; color: #555; line-height: 1.9; margin-bottom: 24px; text-align: left; }
+  .btn-continue {
+    padding: 12px 40px; background: #1A1A1A; color: #fff; border: none;
+    border-radius: 40px; font-size: 15px; cursor: pointer; letter-spacing: 0.5px;
+  }
+  .btn-continue:hover { background: #333; }
+
+  /* ── Story page ── */
+  .story-chapter { margin-bottom: 28px; }
+  .story-chapter h3 {
+    font-size: 19px; margin-bottom: 10px; padding-bottom: 6px;
+    border-bottom: 1px solid #eee; display: inline-block;
+  }
+  .story-chapter p { font-size: 15px; color: #444; line-height: 2; text-align: justify; }
+  .btn-restart {
+    display: block; width: 180px; margin: 40px auto 0; padding: 12px 0;
+    border: 1.5px solid #ddd; border-radius: 40px; background: #fff;
+    font-size: 15px; cursor: pointer; text-align: center; transition: all 0.2s;
+  }
+  .btn-restart:hover { border-color: #1A1A1A; }
+
+  /* ── Transitions ── */
+  .fade-enter { animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Mobile ── */
+  @media (max-width: 600px) {
+    .container { padding: 16px 12px 40px; }
+    .card { padding: 20px 18px; border-radius: 16px; }
+    .home-title { font-size: 28px; }
+    .q-question { font-size: 18px; }
+    .modal-card { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<div class="modal-overlay" id="modal" style="display:none;">
+  <div class="modal-card" id="modal-card"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA — 18 questions (1-5 loaded, 6-18 pending)
+// ═══════════════════════════════════════
+const questionsData = [
+{ id:"gender", text:"性别", options:[
+{ value:"boy", label:"男孩", description:"从出生起，就被期待成为"坚强的那个"。不轻易喊累，不随便退让。这份标准，安静地陪了你很多年。长大后，你依然习惯独自扛。" },
+{ value:"girl", label:"女孩", description:"耳边总有各种声音，告诉你该怎样、不该怎样。心思细腻，情绪丰富，很多感受最后都留给了自己。你学会微笑，也学会把委屈吞下去。" }
+]},
+{ id:"region", text:"生长大区", options:[
+{ value:"east", label:"东部地区", description:"繁华与竞争同时挤进童年。见过太多优秀的人，习惯了在比较中往前赶。偶尔停下时，会觉得有点累。" },
+{ value:"south", label:"南部地区", description:"这里的人务实、讲结果。你很早就学会把理想放一放，先顾好眼前的事。肆意洒脱成了稀缺品。" },
+{ value:"west", label:"西部地区", description:"资源和机会相对有限。想往外走，要多跨几道坎。每一步突破都带着汗水，但你一步步撑开了眼界。" },
+{ value:"north", label:"北部地区", description:"人情重，圈子稳。多数人选择按部就班。时间久了，你会问自己：是不是太习惯待在原地了？" }
+]},
+{ id:"city_level", text:"城市线级", options:[
+{ value:"first", label:"一线城市", description:"顶尖的平台与压力共存。眼界被打开，孤独也悄悄住了进来。" },
+{ value:"new_first", label:"新一线城市", description:"城市在飞跑，你也在追。不上不下的位置，让人总想再够一够。焦虑成了日常背景音。" },
+{ value:"second", label:"二线城市", description:"节奏慢，日子稳。安逸像一层柔软的壳，待久了闯劲也慢慢睡着了。" },
+{ value:"third_fourth", label:"三四线城市", description:"日子清闲，圈子固定。能走的路一眼看得到头。舒服，但偶尔会觉得闷。" }
+]},
+{ id:"birth_year", text:"出生年代", options:[
+{ value:"80", label:"80后", description:"亲历了时代的大转弯。年少时物质不宽裕，也没什么捷径。一路摸爬滚打过来，练就了一身扛事的能力。" },
+{ value:"90", label:"90后", description:"夹在变化之间长大。小时候不算苦，成年后压力没断过。房贷、生活、家庭……多数时候是被现实推着走。" },
+{ value:"00", label:"00后", description:"在互联网里泡大，眼界开阔，想法也多。但信息太密，选择太杂，迷茫和焦虑常常同时找上门。" },
+{ value:"10", label:"10后", description:"人生刚刚起笔，见过的世界还不太大。眼前是无限可能，后面也是一路未知的挑战。" }
+]},
+{ id:"education", text:"学历层级", options:[
+{ value:"middle_school", label:"初中及以下", description:"早早离开校园，手里少了一张入场券。选择变窄，往后更多靠吃苦耐劳，一步步补回来。" },
+{ value:"high_school", label:"高中/中专", description:"跨过了基础门槛，但竞争力偏弱。如果不再往前走，很容易停在基础岗位很多年。" },
+{ value:"college", label:"大专/本科", description:"最常见的起跑线。学历不再加分，拼的是综合能力。差距从这里开始拉开。" },
+{ value:"master+", label:"硕士及以上", description:"理论功底扎实，但有些人想得多做得少。执行力需要在实际中打磨。" }
+]},
+{ id:"career_field", text:"职业领域", options:[
+{ value:"tech_engineering", label:"技术/工程/研发", description:"你习惯了和逻辑、系统和代码打交道。解决问题是你的日常，也是你的价值所在。手上的功夫，让你在这个时代有一席之地。" },
+{ value:"business_finance", label:"商业/金融/销售", description:"你在交易和博弈里摸爬滚打。数字和人际关系同时考验你。你学会了在看不清时做决定，在压力下保持冷静。" },
+{ value:"creative_media", label:"创意/内容/设计", description:"你用表达来理解世界。文字、画面、声音——总有一种方式让你把心里的话说出来。创作，是你和世界对话的语言。" },
+{ value:"service_care", label:"服务/教育/医疗/公益", description:"你把时间花在了别人身上。帮助、教导、照护——这些事虽不总是被看见，但你知道它的分量。你的价值，藏在那些被改变的人身上。" },
+{ value:"labor_ops", label:"制造/物流/基础操作", description:"你站在产业链最实的那一端。体力、耐心、重复——这些词汇组成了你的日常。日子不轻松，但你撑住了一个家。" }
+]},
+{ id:"work_feeling", text:"工作感受", options:[
+{ value:"fulfilled", label:"有成就感，在做喜欢的事", description:"你找到了一件值得投入的事。每天醒来知道要往哪里去，这本身就是一种幸运。你的热情，别人能感受到。" },
+{ value:"okay", label:"不算喜欢，但能接受", description:"工作对你来说是一份责任，不是梦想。你把它做好，但不会为它失眠。这种平衡，也是一种智慧。" },
+{ value:"burned_out", label:"疲惫，只是为了生活撑着", description:"每天是惯性在推着你走。你不是在生活，是在忍耐。这份消耗，藏在你每一声叹息里。" },
+{ value:"seeking", label:"正在寻找方向，还没定下来", description:"你还没找到让自己定下来的东西。但这不丢人。很多人在更晚的时候才找到答案，你只是还在路上。" }
+]},
+{ id:"major_choice", text:"人生重大选择", options:[
+{ value:"bold_move", label:"做过一次不顾后果的冒险", description:"那一次，你赌了一把。不一定赢了，但你没后悔。那个决定让你后来变得不一样。" },
+{ value:"played_safe", label:"每次重要关头，选了最稳妥的路", description:"你不是没想过别的可能，但最后总是选了安全牌。少了一些遗憾，也少了一些故事。" },
+{ value:"someone_chose", label:"重要决定大多是别人帮你选的", description:"家人、导师、伴侣——他们替你画了大部分路线。顺从让你少了很多争执，但也让你偶尔问自己：我到底想要什么？" },
+{ value:"never_faced", label:"还没遇到过真正重大的选择", description:"水面还平静，风浪还没来。这句话本身就带着一丝不确定——你预感那一天迟早会到。" }
+]},
+{ id:"love_experience", text:"感情经历", options:[
+{ value:"deep_love", label:"经历过深刻的感情", description:"有人让你体会过什么是心动和心疼。那段关系不管结局如何，都让你更懂了爱，也更懂了自己。" },
+{ value:"ordinary_love", label:"谈过，不好不坏，发生过", description:"感情在你生命里出现过，但算不上浓墨重彩。它来过，又走了，你甚至不太确定留下了什么。" },
+{ value:"never_loved", label:"还没真正爱过", description:"心里一直有一个空着的位置。你可能不常说，但夜深人静的时候会想——被一个人真正放在心上是种什么感觉。" },
+{ value:"wounded", label:"受过伤，不敢再轻易打开", description:"那场结束不太体面。你学会了保护自己，但也学会了把别人拦在外面。小心，是你给自己建的墙。" }
+]},
+{ id:"life_focus", text:"目前生活重心", options:[
+{ value:"family_kids", label:"家庭和孩子", description:"你的时间大部分给了家人。围着他们转的日子里，你很少去想自己。这份付出，沉静而巨大。" },
+{ value:"career_growth", label:"事业发展和个人成长", description:"你还在往上走。竞争、学习、突破——这些词占据了你大部分精力。你相信，现在拼一点，以后才能好一点。" },
+{ value:"self_healing", label:"自我疗愈和重建", description:"你在修复一些东西。也许是自信，也许是对人的信任，也许只是让自己重新完整。这段路，只有你自己知道有多难。" },
+{ value:"survival", label:"生存，先过好眼前的日子", description:"你没有余力谈理想和远方。房租、账单、生活成本——每一天都在计算。你能撑住，已经很不容易。" }
+]},
+{ id:"biggest_regret", text:"最大的遗憾", options:[
+{ value:"missed_person", label:"错过了一个重要的人", description:"有些话当时没说，后来再也没机会说了。那个人留在了过去，而遗憾住进了你的心里。" },
+{ value:"missed_chance", label:"错过了一次改变命运的机会", description:"那个岔路口你选了另一条路。多年后回头看，你偶尔会想——如果当初……人生没有如果，但念头总会冒出来。" },
+{ value:"hurt_others", label:"伤害过不该伤害的人", description:"你不是故意的，但后果已经造成。这份愧疚，你一直带着。有些对不起，始终没有当面说出口。" },
+{ value:"no_big_regret", label:"没有什么特别遗憾的事", description:"你不太回头看。走过了就是走过了，你不习惯用后悔来定义过去。这份豁达，是你的底气。" }
+]},
+{ id:"self_view", text:"如何看待自己", options:[
+{ value:"accepting", label:"接纳自己，优缺点都认", description:"你和自己相处得不错。不完美，但不讨厌。你接受了自己的全部，包括那些不想让别人看到的部分。" },
+{ value:"striving", label:"在努力变得更好，但还不够满意", description:"你不太想就这样停下来。还有很多地方可以更好，你对自己有更高的期待。这份不满足，是你继续往前走的原因。" },
+{ value:"confused", label:"不太确定自己是谁", description:"你有时觉得，自己在不同场合扮演不同的人。哪一个才是真正的你？这个问题还没答案。" },
+{ value:"harsh", label:"对自己很严苛，很少肯定自己", description:"你对自己比谁都狠。做得不好是能力不行，做得好是本该如此。这种自我批评，让你很累，但你又不知道怎么改。" }
+]},
+{ id:"health", text:"健康状态", options:[
+{ value:"energetic", label:"精力充沛，很少生病", description:"身体给了你足够的支持。你能扛下很多事，也容易忽略休息。这份资本值得珍惜。" },
+{ value:"minor_issues", label:"小毛病不断，但能应付", description:"身体偶尔发出细小的信号。你习惯了与这些小不适共处，但也该认真听一听它。" },
+{ value:"major_illness", label:"经历过较大的健康问题", description:"那一次之后，你对很多东西的看法变了。身体是最诚实的伙伴，你比很多人更早明白这一点。" },
+{ value:"fatigue", label:"长期疲惫、亚健康", description:"你一直在透支，却没时间偿还。累成了常态，你甚至快忘了精力充沛是什么感觉。" }
+]},
+{ id:"social_network", text:"重要关系网络", options:[
+{ value:"deep_connections", label:"有几个能说真话的深度关系", description:"你不缺人陪，更不缺能说真话的人。这是人生里很珍贵的一笔财富。" },
+{ value:"few_close", label:"认识很多人，但交心的极少", description:"你的通讯录很长，深夜能拨出的号码却很少。热闹是别人的，孤独是你自己的。" },
+{ value:"alone", label:"大多数时候，习惯一个人扛", description:"你很少麻烦别人，也极少展露脆弱。你把自己活成了一座孤岛。" },
+{ value:"building", label:"正在努力建立自己的支持系统", description:"你意识到了自己需要人，也在尝试打开自己。这个过程很慢，但方向是对的。" }
+]},
+{ id:"belief_change", text:"人生信念/价值观转变", options:[
+{ value:"changed_gray", label:"变了很多，很多事不再非黑即白", description:"年轻时的绝对和锋利，慢慢被阅历磨成了灰度。你学会了不急于下判断。" },
+{ value:"core_same", label:"核心信念没变，只是表达方式更温和了", description:"你坚守的东西没有丢，只是不再急于向世界证明。内心的火还在，烧得更安静了。" },
+{ value:"pragmatic", label:"变得更务实，理想主义被现实打磨过", description:"有些梦醒了，有些棱角圆了。你不再轻易说改变世界，而是想把自己的日子过好。" },
+{ value:"no_answer", label:"越来越觉得，很多事没有标准答案", description:"年轻时总想找对错，现在更在意是否适合自己。你接受了世界的复杂，也接受了自己的不确定。" }
+]},
+{ id:"family_feeling", text:"对原生家庭的感受", options:[
+{ value:"grateful", label:"感谢多于遗憾", description:"你知道自己不算完美，但心里更多的是感激。这份底色，让你更容易看见生活中的好。" },
+{ value:"mixed", label:"复杂，既有温暖也有伤口", description:"很难用一句话概括。爱是真的，疼也是真的。你学会了和这种复杂共处。" },
+{ value:"escape_guilt", label:"想逃离，但又有愧疚", description:"你渴望独立的空间，又不忍心走太远。这种拉扯，持续了很久。" },
+{ value:"reconciled", label:"已经和解，不再纠结", description:"你放过了自己，也放过了过去。不是忘记，而是不再被它困住。" }
+]},
+{ id:"future_outlook", text:"对未来的预期", options:[
+{ value:"expectant", label:"期待，有清晰的方向", description:"你知道自己要往哪走。路不一定平坦，但心里有光。这份清晰，本身就很珍贵。" },
+{ value:"lost", label:"有些迷茫，还在摸索", description:"方向还不明朗，但你在往前走。边走边看，也是一种方式。" },
+{ value:"worried", label:"担心，不确定性太多", description:"未来像一团雾，你不太确定自己能抓住什么。这份不安，很多人都懂。" },
+{ value:"calm", label:"平静，走一步看一步", description:"不再慌张，也不强求。来什么接什么。平静，是你给自己最大的温柔。" }
+]},
+{ id:"life_keyword", text:"如果用一个词概括你至今的人生", options:[
+{ value:"perseverance", label:"坚持", description:"你走了很远的路。有些坎别人绕了，你硬是跨了过去。坚持不是一种选择，是你一路走来的方式。" },
+{ value:"luck", label:"运气", description:"你恰好在某些时间、遇见某些人、碰上某些事。你不太贪功，知道很多事情不是只靠自己。这份清醒，很难得。" },
+{ value:"struggle", label:"挣扎", description:"你一直在和自己较劲，和环境较劲。每一步都不轻松，你学会了在最难的时候也往前走。" },
+{ value:"gratitude", label:"感恩", description:"你回头看的时候，记得的都是别人的好。这份善意，让你看见的世界比别人明亮一些。" },
+{ value:"searching", label:"寻找", description:"你一直在找什么——也许是方向，也许是意义，也许只是让自己安心的理由。还在找，就还在路上。" }
+]}
+];
+
+// ═══════════════════════════════════════
+//  OPENING TEXT — will be replaced
+// ═══════════════════════════════════════
+const openingText = `<p>来到这个世界的那一刻，属于你的故事悄然落笔。安静地回望，那些际遇、选择与沉默的瞬间，是如何一页一页，把你写到了今天。</p>`;
+
+const closingText = `<p style="text-align:center;color:#999;margin-top:36px;font-size:14px;">故事还在继续。你既是读者，也是执笔的人。</p>`;
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+const STORAGE_KEY = 'story_of_your_life';
+let state = loadState();
+
+function defaultState() {
+  return { page: 'home', answers: {}, currentQ: 0 };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return defaultState();
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function resetState() {
+  state = defaultState();
+  saveState();
+}
+
+// ═══════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════
+const app = document.getElementById('app');
+const modal = document.getElementById('modal');
+const modalCard = document.getElementById('modal-card');
+
+function render() {
+  if (state.page === 'home') renderHome();
+  else if (state.page === 'quiz') renderQuiz();
+  else if (state.page === 'story') renderStory();
+  document.getElementById('app').classList.add('fade-enter');
+}
+
+function renderHome() {
+  app.innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div class="home-title">你一生的故事</div>
+      <div class="home-subtitle">— 一次回望人生的旅程 —</div>
+    </div>
+    <div class="card">
+      <div class="home-opening">${openingText}</div>
+      <button class="btn-start" onclick="startQuiz()">开始回望</button>
+    </div>
+  `;
+}
+
+function startQuiz() {
+  state.page = 'quiz';
+  state.currentQ = 0;
+  saveState();
+  render();
+}
+
+function renderQuiz() {
+  const idx = state.currentQ;
+  const q = questionsData[idx];
+  const total = questionsData.length;
+  const progress = ((idx) / total) * 100;
+  const selected = state.answers[q.id];
+
+  const optionsHTML = q.options.map(opt => `
+    <button class="option${selected === opt.value ? ' selected' : ''}"
+            onclick="selectOption('${q.id}', '${opt.value}', '${escapeAttr(opt.description)}')">
+      ${opt.label}
+    </button>
+  `).join('');
+
+  const isLast = idx === total - 1;
+  const nextLabel = isLast ? '写下故事' : '下一题';
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div class="q-counter">第 ${idx + 1} 题 / 共 ${total} 题</div>
+      <div class="q-question">${q.text}</div>
+      <div>${optionsHTML}</div>
+      <div class="nav-row">
+        <button class="btn-nav" ${idx === 0 ? 'disabled' : ''} onclick="prevQuestion()">← 上一题</button>
+        <button class="btn-nav primary"
+                ${!selected ? 'disabled' : ''}
+                onclick="${isLast ? 'goToStory()' : 'nextQuestion()'}">${nextLabel} →</button>
+      </div>
+    </div>
+  `;
+}
+
+function escapeAttr(s) {
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, '\\n');
+}
+
+function selectOption(qid, value, description) {
+  state.answers[qid] = { value, description };
+  saveState();
+  render();
+  // Show modal
+  showModal(description);
+}
+
+function showModal(description) {
+  modalCard.innerHTML = `
+    <h3>💭</h3>
+    <p>${description}</p>
+    <button class="btn-continue" onclick="closeModalAndNext()">继续</button>
+  `;
+  modal.style.display = 'flex';
+}
+
+function closeModalAndNext() {
+  modal.style.display = 'none';
+  const idx = state.currentQ;
+  const q = questionsData[idx];
+  if (!state.answers[q.id]) return; // safeguard
+  const isLast = idx === questionsData.length - 1;
+  if (isLast) {
+    goToStory();
+  } else {
+    nextQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (state.currentQ < questionsData.length - 1) {
+    state.currentQ++;
+    saveState();
+    render();
+  }
+}
+
+function prevQuestion() {
+  if (state.currentQ > 0) {
+    state.currentQ--;
+    saveState();
+    render();
+  }
+}
+
+// ═══════════════════════════════════════
+//  NARRATIVE GENERATION
+// ═══════════════════════════════════════
+function generateNarrative(answers) {
+  const chapterMap = {
+    '来路':   ['gender', 'region', 'city_level', 'birth_year', 'education'],
+    '塑形':   ['career_field', 'work_feeling', 'major_choice', 'love_experience'],
+    '内核':   ['life_focus', 'belief_change', 'biggest_regret', 'self_view'],
+    '此刻':   ['health', 'social_network', 'family_feeling'],
+    '去向':   ['future_outlook', 'life_keyword'],
+  };
+
+  const chapterIntros = {
+    '来路': '一切开始的地方——那些你不能选择，却塑造了你的起点。',
+    '塑形': '你做的选择、你走的路、你爱的人——它们一笔一划，把你写成了现在的样子。',
+    '内核': '在表层之下，是你真正相信和坚守的东西。这些，才是你的底。',
+    '此刻': '你站在这里，带着过往所有的痕迹。身体、关系、来处——它们共同定义了你当下的坐标。',
+    '去向': '故事还没写完。接下来的章节，笔在你手里。',
+  };
+
+  function getDesc(qid) {
+    const a = answers[qid];
+    if (!a) return null;
+    const q = questionsData.find(q => q.id === qid);
+    if (!q) return null;
+    const opt = q.options.find(o => o.value === a.value);
+    return opt ? opt.description : null;
+  }
+
+  return Object.entries(chapterMap).map(([title, ids]) => {
+    const descs = ids.map(getDesc).filter(Boolean);
+    if (descs.length === 0) return '';
+
+    // Build a coherent paragraph from the descriptions.
+    // Each description is already 1-3 sentences. We join them with
+    // natural transitions rather than just concatenating.
+    let paragraph = '';
+    for (let i = 0; i < descs.length; i++) {
+      const s = descs[i].trim();
+      if (i === 0) {
+        paragraph += s;
+      } else {
+        // Insert natural connectors instead of blunt concatenation
+        const connectors = ['。', '！', '？', '」', '"', '）', ')'];
+        const endsWithPunct = connectors.some(c => paragraph.endsWith(c));
+        paragraph += (endsWithPunct ? '' : '。') + s;
+      }
+    }
+    // Ensure paragraph ends with punctuation
+    if (!/[。！？」」]$/.test(paragraph.trim())) paragraph += '。';
+
+    return `
+      <div class="story-chapter">
+        <h3>${title}<span style="font-weight:400;font-size:14px;color:#999;margin-left:8px;">${chapterIntros[title]}</span></h3>
+        <p>${paragraph}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+function goToStory() {
+  state.page = 'story';
+  saveState();
+  render();
+}
+
+function renderStory() {
+  const narrative = generateNarrative(state.answers);
+  const answeredCount = Object.keys(state.answers).length;
+  app.innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div class="home-title" style="margin-bottom:4px;">你一生的故事</div>
+      <div style="color:#999;font-size:13px;">— 基于你的 ${answeredCount} 个回答生成 —</div>
+    </div>
+    <div class="card">
+      ${narrative}
+      ${closingText}
+    </div>
+    <button class="btn-restart" onclick="restart()">重新书写</button>
+  `;
+}
+
+function restart() {
+  resetState();
+  render();
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+render();
+
+// If saved progress exists, resume at quiz or story
+if (state.page === 'quiz' && state.currentQ >= questionsData.length) {
+  state.page = 'story';
+  saveState();
+  render();
+}
+</script>
+</body>
+</html>
